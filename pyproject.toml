@@ -1,0 +1,12 @@
+[project]
+name = "contrastive-language-model-lab"
+version = "0.1.0"
+description = "A CPU-only Contrastive Language Model: agent decisions as state-action retrieval trained with InfoNCE."
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.24"]
+
+[tool.setuptools]
+packages = ["clm_lab"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
