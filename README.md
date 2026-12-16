@@ -1,4 +1,4 @@
-# contrastive-language-model-lab
+# Contrastive language model lab
 
 A small, CPU-only **Contrastive Language Model (CLM)**: a model that makes an agent's small, repeated decisions (which tool to call, which move to make, which answer is right) by **retrieval instead of generation**. Pure NumPy, trains in about 20 seconds, no GPU and no downloads.
 
@@ -25,28 +25,7 @@ States and actions are encoded **separately**, and that is where the speed comes
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    subgraph Inference
-      S[state text<br/>context + question] --> E1[frozen encoder<br/>backbone.py]
-      E1 --> SH[state head<br/>MLP + L2 norm]
-      C[candidate actions<br/>supplied by the app] --> AC{action cache<br/>hit?}
-      AC -- miss --> E2[frozen encoder] --> AH[action head<br/>MLP + L2 norm] --> PC[(projected<br/>action cache)]
-      AC -- hit --> PC
-      SH --> DOT[scale x cosine]
-      PC --> DOT
-      DOT --> SM[softmax over candidates]
-      SM --> D{confidence >= threshold?}
-      D -- yes --> ACT[choose argmax]
-      D -- no --> ESC[escalate]
-    end
-    subgraph Training [Training: train.py]
-      T1[stage 1<br/>Q&A pairs] --> T2[stage 2<br/>+ hard negatives] --> T3[stage 3<br/>agent steps + replay]
-      T3 --> L[symmetric InfoNCE<br/>duplicate masking<br/>learned temperature]
-      L -. updates .-> SH
-      L -. updates .-> AH
-    end
-```
+![Contrastive language model lab · Architecture and data flow](docs/architecture.svg)
 
 ## Code map
 
@@ -78,7 +57,7 @@ How the pieces fit: `train.py` pulls pairs from `data.py` and `dino.py` and call
 ## Run it
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 
 python -m clm_lab.train --out clm_head.npz      # ~20 s on a laptop CPU
 python -m clm_lab.demo --ckpt clm_head.npz
